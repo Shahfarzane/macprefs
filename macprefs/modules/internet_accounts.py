@@ -1,3 +1,4 @@
+from os.path import exists
 import logging as log
 from macprefs.utils import copy_dir, ensure_dir_owned_by_user
 from macprefs import config
@@ -15,12 +16,18 @@ def restore():
 
 def backup_internet_accounts():
     source = config.get_internet_accounts_dir()
+    if not exists(source):
+        log.info("No internet accounts dir found... skipping.")
+        return
     dest = config.get_internet_accounts_backup_dir()
     copy_dir(source, dest)
 
 
 def restore_internet_accounts():
     source = config.get_internet_accounts_backup_dir()
+    if not exists(source):
+        log.info("No internet accounts backup found... skipping.")
+        return
     dest = config.get_internet_accounts_dir()
     copy_dir(source, dest, with_sudo=True)
     ensure_dir_owned_by_user(dest, config.get_user())

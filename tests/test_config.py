@@ -47,3 +47,12 @@ def test_get_shared_file_lists_dir():
 def test_get_app_store_preferences_dir():
     assert config.get_app_store_preferences_dir() == path.join(
         config.get_home_dir(), 'Library/Containers/')
+
+
+def test_get_feature_flags_dir():
+    assert config.get_feature_flags_dir() == '/Library/Preferences/FeatureFlags/'
+
+
+def test_get_feature_flags_backup_dir():
+    assert config.get_feature_flags_backup_dir() == path.join(
+        config.get_macprefs_dir(), 'feature_flags/')

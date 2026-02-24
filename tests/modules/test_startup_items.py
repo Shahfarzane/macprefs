@@ -75,3 +75,51 @@ def test_restore_system_daemons_agents(copy_mock, owned_mock):
     startup_items.restore_system_daemons_agents()
     copy_mock.assert_called_with(source, dest, with_sudo=True)
     owned_mock.assert_called_with(dest, "root:wheel", "644")
+
+
+@patch("macprefs.modules.startup_items.exists")
+@patch("macprefs.modules.startup_items.copy_dir")
+def test_backup_user_launch_agents_skips_when_no_dir(copy_mock, exists_mock):
+    exists_mock.return_value = False
+    startup_items.backup_user_launch_agents()
+    copy_mock.assert_not_called()
+
+
+@patch("macprefs.modules.startup_items.exists")
+@patch("macprefs.modules.startup_items.copy_dir")
+def test_backup_system_launch_agents_skips_when_no_dir(copy_mock, exists_mock):
+    exists_mock.return_value = False
+    startup_items.backup_system_launch_agents()
+    copy_mock.assert_not_called()
+
+
+@patch("macprefs.modules.startup_items.exists")
+@patch("macprefs.modules.startup_items.copy_dir")
+def test_backup_system_daemons_agents_skips_when_no_dir(copy_mock, exists_mock):
+    exists_mock.return_value = False
+    startup_items.backup_system_daemons_agents()
+    copy_mock.assert_not_called()
+
+
+@patch("macprefs.modules.startup_items.exists")
+@patch("macprefs.modules.startup_items.copy_dir")
+def test_restore_user_launch_agents_skips_when_no_backup(copy_mock, exists_mock):
+    exists_mock.return_value = False
+    startup_items.restore_user_launch_agents()
+    copy_mock.assert_not_called()
+
+
+@patch("macprefs.modules.startup_items.exists")
+@patch("macprefs.modules.startup_items.copy_dir")
+def test_restore_system_launch_agents_skips_when_no_backup(copy_mock, exists_mock):
+    exists_mock.return_value = False
+    startup_items.restore_system_launch_agents()
+    copy_mock.assert_not_called()
+
+
+@patch("macprefs.modules.startup_items.exists")
+@patch("macprefs.modules.startup_items.copy_dir")
+def test_restore_system_daemons_agents_skips_when_no_backup(copy_mock, exists_mock):
+    exists_mock.return_value = False
+    startup_items.restore_system_daemons_agents()
+    copy_mock.assert_not_called()

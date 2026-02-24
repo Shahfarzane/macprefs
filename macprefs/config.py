@@ -130,3 +130,13 @@ def get_app_store_preferences_backup_dir():
     return_val = path.join(get_macprefs_dir(), "app_store_preferences/")
     ensure_exists(return_val)
     return return_val
+
+
+def get_feature_flags_dir():
+    return "/Library/Preferences/FeatureFlags/"
+
+
+def get_feature_flags_backup_dir():
+    return_val = path.join(get_macprefs_dir(), "feature_flags/")
+    ensure_exists(return_val)
+    return return_val

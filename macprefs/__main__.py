@@ -12,6 +12,7 @@ from macprefs.modules import (
     startup_items,
     app_store_preferences,
     internet_accounts,
+    feature_flags,
 )
 from macprefs.__init__ import __version__
 
@@ -24,6 +25,7 @@ preference_choices = [
     "preferences",
     "app_store_preferences",
     "internet_accounts",
+    "feature_flags",
 ]
 
 
@@ -45,6 +47,8 @@ def backup(choices=None):
         app_store_preferences.backup()
     if not choices or "internet_accounts" in choices:
         internet_accounts.backup()
+    if not choices or "feature_flags" in choices:
+        feature_flags.backup()
     print("Backup Complete.")
 
 
@@ -66,6 +70,8 @@ def restore(choices=None):
         app_store_preferences.restore()
     if not choices or "internet_accounts" in choices:
         internet_accounts.restore()
+    if not choices or "feature_flags" in choices:
+        feature_flags.restore()
     print("Restore Complete.")
 
 

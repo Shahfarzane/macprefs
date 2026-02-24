@@ -23,8 +23,8 @@ Running `defaults write` with the wrong case for the keys or domains also causes
 
 ## Requirements
 
-- Mac OS X greater than 10.9 (maybe older… didn't test)
-- Python 3.6
+- macOS 10.9 or later (tested through macOS 26 Tahoe)
+- Python 3.10 or later
 
 ## Installation
 
@@ -59,7 +59,7 @@ macprefs backup
 You can also choose to backup selected preferences by running:
 
 ```bash
-macprefs backup -t system_preferences startup_items preferences app_store_preferences internet_accounts
+macprefs backup -t system_preferences startup_items preferences app_store_preferences internet_accounts feature_flags
 ```
 
 Following backups are currently possible:
@@ -79,13 +79,17 @@ Following backups are currently possible:
 
 **`internet_accounts`** : Backs up your `~/Library/Accounts`
 
+**`ssh_files`** : Backs up your `~/.ssh` directory
+
+**`feature_flags`** : Backs up `/Library/Preferences/FeatureFlags/` (macOS 26 Tahoe and later)
+
 #### Note:
 
 Make sure you have given full disk access to your terminal app for this script to work properly.
 You can run this command to open system preference window
 
 ```bash
-open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
+open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
 ```
 
 ## Restoring
@@ -99,7 +103,7 @@ macprefs restore
 Similar to **Backing**, you can choose to restore selected preferences by running
 
 ```bash
-macprefs restore -t system_preferences startup_items preferences app_store_preferences internet_accounts
+macprefs restore -t system_preferences startup_items preferences app_store_preferences internet_accounts feature_flags
 ```
 
 - **You might have to log out and then log back in for the settings to take effect.**
@@ -137,6 +141,7 @@ chmod -R o=-x ~/Dropbox
 - Backups up dotfiles ($HOME/.* (e.g. .bash_profile))
 - Backups up the $HOME/.ssh dir
 - Backups launch items `/Library/LaunchAgents`, `/Library/LaunchDaemons`, `~/Library/LaunchAgents`
+- Backs up FeatureFlags from `/Library/Preferences/FeatureFlags` (macOS 26 Tahoe and later)
 
 ## Notes
 
@@ -179,5 +184,4 @@ chmod -R o=-x ~/Dropbox
 - Make your changes and push them to github
 - Make sure your changes have tests and pass linting
 - Open a pull request
-
 
