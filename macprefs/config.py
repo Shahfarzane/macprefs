@@ -156,3 +156,21 @@ def get_app_settings_backup_dir():
     return_val = path.join(get_macprefs_dir(), "app_settings/")
     ensure_exists(return_val)
     return return_val
+
+
+def get_whitelist_backup_dir():
+    return_val = path.join(get_macprefs_dir(), "whitelist/")
+    ensure_exists(return_val)
+    return return_val
+
+
+def get_whitelist():
+    config = get_config()
+    whitelist = config.get("whitelist", {})
+    return whitelist.get("selected_dirs", [])
+
+
+def save_whitelist(selected_dirs):
+    config = get_config()
+    config["whitelist"] = {"selected_dirs": selected_dirs}
+    save_config(config)

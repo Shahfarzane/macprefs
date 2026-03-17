@@ -56,6 +56,50 @@ def test_backup_specific_app(macprefs_dir_mock, ensure_mock, exists_mock,
     assert copy_dir_mock.call_count == 2
 
 
+@patch('macprefs.modules.app_settings.which', return_value=None)
+@patch('macprefs.modules.app_settings.copy_dir')
+@patch('macprefs.modules.app_settings.exists', return_value=True)
+@patch('macprefs.modules.app_settings.ensure_exists')
+@patch('macprefs.modules.app_settings.get_macprefs_dir', return_value=FAKE_BACKUP_DIR)
+def test_backup_claude_excludes(macprefs_dir_mock, ensure_mock, exists_mock,
+                                copy_dir_mock, which_mock):
+    app_settings.backup(apps=["claude"])
+    copy_dir_mock.assert_called_once()
+    _, kwargs = copy_dir_mock.call_args
+    assert "projects/" in kwargs["excludes"]
+    assert "sessions/" in kwargs["excludes"]
+    assert "*.jsonl" in kwargs["excludes"]
+
+
+@patch('macprefs.modules.app_settings.which', return_value=None)
+@patch('macprefs.modules.app_settings.copy_dir')
+@patch('macprefs.modules.app_settings.exists', return_value=True)
+@patch('macprefs.modules.app_settings.ensure_exists')
+@patch('macprefs.modules.app_settings.get_macprefs_dir', return_value=FAKE_BACKUP_DIR)
+def test_backup_codex_excludes(macprefs_dir_mock, ensure_mock, exists_mock,
+                               copy_dir_mock, which_mock):
+    app_settings.backup(apps=["codex"])
+    copy_dir_mock.assert_called_once()
+    _, kwargs = copy_dir_mock.call_args
+    assert "sessions/" in kwargs["excludes"]
+    assert "tmp/" in kwargs["excludes"]
+    assert "auth.json" in kwargs["excludes"]
+
+
+@patch('macprefs.modules.app_settings.which', return_value=None)
+@patch('macprefs.modules.app_settings.copy_dir')
+@patch('macprefs.modules.app_settings.exists', return_value=True)
+@patch('macprefs.modules.app_settings.ensure_exists')
+@patch('macprefs.modules.app_settings.get_macprefs_dir', return_value=FAKE_BACKUP_DIR)
+def test_backup_simple_config_apps(macprefs_dir_mock, ensure_mock, exists_mock,
+                                   copy_dir_mock, which_mock):
+    """Apps without extensions_cli or excludes should back up their dirs."""
+    app_settings.backup(apps=["gh"])
+    assert copy_dir_mock.call_count == 1
+    args, kwargs = copy_dir_mock.call_args
+    assert "gh/" in args[0] or ".config/gh/" in args[0]
+
+
 @patch('macprefs.modules.app_settings.which', return_value="/usr/local/bin/cursor")
 @patch('macprefs.modules.app_settings.execute_shell', return_value="ext.one\n")
 @patch('builtins.open', new_callable=mock_open)
@@ -139,8 +183,8 @@ def test_backup_skips_extensions_when_cli_missing(macprefs_dir_mock, ensure_mock
                                                   exists_mock, copy_dir_mock,
                                                   exec_mock, which_mock):
     app_settings.backup()
-    # Dirs still backed up
-    assert copy_dir_mock.call_count == 2
+    # All dirs still backed up (2 cursor + 8 other apps = 10)
+    assert copy_dir_mock.call_count == 10
     # But --list-extensions not called
     exec_mock.assert_not_called()
 
@@ -157,7 +201,7 @@ def test_restore_skips_extensions_when_cli_missing(macprefs_dir_mock, ensure_moc
                                                    exists_mock, copy_dir_mock,
                                                    own_mock, exec_mock, which_mock):
     app_settings.restore()
-    # Dirs still restored
-    assert copy_dir_mock.call_count == 2
+    # All dirs still restored (2 cursor + 8 other apps = 10)
+    assert copy_dir_mock.call_count == 10
     # But no install calls
     exec_mock.assert_not_called()

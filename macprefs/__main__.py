@@ -2,7 +2,7 @@ import argparse
 import sys
 import logging as log
 
-from macprefs.config import get_macprefs_dir, get_config, save_config
+from macprefs.config import get_macprefs_dir, get_config, save_config, save_whitelist
 from macprefs.modules import (
     dotfiles,
     preferences,
@@ -13,7 +13,9 @@ from macprefs.modules import (
     app_store_preferences,
     internet_accounts,
     app_settings,
+    whitelist_backup,
 )
+from macprefs import touchid
 from macprefs.__init__ import __version__
 
 preference_choices = [
@@ -26,11 +28,17 @@ preference_choices = [
     "app_store_preferences",
     "internet_accounts",
     "app_settings",
+    "whitelist",
 ]
 
 
-def backup(choices=None):
+def backup(choices=None, select=False):
     choices = choices or []
+
+    if select:
+        _run_backup_selector()
+        return
+
     if not choices or "system_preferences" in choices:
         system_preferences.backup()
     if not choices or "startup_items" in choices:
@@ -49,6 +57,8 @@ def backup(choices=None):
         internet_accounts.backup()
     if not choices or "app_settings" in choices:
         app_settings.backup()
+    if not choices or "whitelist" in choices:
+        whitelist_backup.backup()
     print("Backup Complete.")
 
 
@@ -72,7 +82,50 @@ def restore(choices=None):
         internet_accounts.restore()
     if not choices or "app_settings" in choices:
         app_settings.restore()
+    if not choices or "whitelist" in choices:
+        whitelist_backup.restore()
     print("Restore Complete.")
+
+
+def _run_backup_selector():
+    from macprefs.interactive import is_interactive_available, show_backup_selector
+    from macprefs.modules.app_settings import APP_REGISTRY
+
+    if not is_interactive_available():
+        print("Interactive mode not available (no TTY or simple-term-menu not installed).")
+        return
+
+    selected = show_backup_selector(APP_REGISTRY)
+    if not selected:
+        print("No directories selected.")
+        return
+
+    # Separate registry entries from custom dirs
+    registry_apps = [s for s in selected if s in APP_REGISTRY]
+    custom_dirs = [s for s in selected if s not in APP_REGISTRY]
+
+    if registry_apps:
+        app_settings.backup(apps=registry_apps)
+
+    if custom_dirs:
+        entries = [{"path": d, "label": d} for d in custom_dirs]
+        save_whitelist(entries)
+        whitelist_backup.backup()
+
+    print("Backup Complete.")
+
+
+def _handle_touchid(args):
+    if hasattr(args, "touchid_action") and args.touchid_action:
+        action = args.touchid_action
+        if action == "enable":
+            touchid.enable()
+        elif action == "disable":
+            touchid.disable()
+        elif action == "status":
+            print(touchid.get_status())
+    else:
+        touchid.interactive_toggle()
 
 
 def configure(backup_dir=None):
@@ -91,10 +144,15 @@ def configure(backup_dir=None):
 
 def invoke_func(args):
     if args.func is not None:
-        if args.name in ["backup", "restore"]:
+        if args.name == "backup":
+            select = getattr(args, "select", False)
+            args.func(args.t, select=select)
+        elif args.name == "restore":
             args.func(args.t)
         elif args.name == "config":
             args.func(backup_dir=args.backup_dir)
+        elif args.name == "touchid":
+            args.func(args)
         else:
             args.func()
 
@@ -105,6 +163,28 @@ def configure_logging(verbose):
         log.debug("Verbose logging enabled")
     else:
         log.basicConfig(format="%(message)s", level=log.INFO)
+
+
+def _run_interactive():
+    from macprefs.interactive import is_interactive_available, show_main_menu
+
+    if not is_interactive_available():
+        return False
+
+    action = show_main_menu()
+    if action is None:
+        return True
+
+    if action == "backup":
+        backup()
+    elif action == "restore":
+        restore()
+    elif action == "config":
+        configure()
+    elif action == "touch_id":
+        touchid.interactive_toggle()
+
+    return True
 
 
 def main():
@@ -132,6 +212,11 @@ def main():
         choices=preference_choices,
         action="extend",
     )
+    backup_parser.add_argument(
+        "--select",
+        action="store_true",
+        help="interactively select directories to back up",
+    )
 
     restore_parser = subparsers.add_parser(
         "restore", help="restore preferences from " + backup_dir
@@ -156,7 +241,20 @@ def main():
         help="set the backup directory",
     )
 
+    touchid_parser = subparsers.add_parser(
+        "touchid", help="configure Touch ID for sudo"
+    )
+    touchid_parser.set_defaults(name="touchid", func=_handle_touchid)
+    touchid_parser.add_argument(
+        "touchid_action",
+        nargs="?",
+        choices=["enable", "disable", "status"],
+        help="action to perform (omit for interactive toggle)",
+    )
+
     if len(sys.argv) == 1:
+        if _run_interactive():
+            sys.exit(0)
         parser.print_help()
         sys.exit(0)
     args = parser.parse_args()

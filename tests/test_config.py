@@ -103,3 +103,32 @@ def test_get_app_store_preferences_dir():
 def test_get_app_settings_backup_dir():
     assert config.get_app_settings_backup_dir() == path.join(
         config.get_macprefs_dir(), 'app_settings/')
+
+
+def test_get_whitelist_backup_dir():
+    assert config.get_whitelist_backup_dir() == path.join(
+        config.get_macprefs_dir(), 'whitelist/')
+
+
+@patch('macprefs.config.path.exists', return_value=True)
+def test_get_whitelist_returns_entries(exists_mock):
+    data = json.dumps({"whitelist": {"selected_dirs": [{"path": ".myapp/"}]}})
+    with patch('builtins.open', mock_open(read_data=data)):
+        result = config.get_whitelist()
+        assert len(result) == 1
+        assert result[0]["path"] == ".myapp/"
+
+
+@patch('macprefs.config.path.exists', return_value=False)
+def test_get_whitelist_returns_empty_when_no_config(exists_mock):
+    result = config.get_whitelist()
+    assert result == []
+
+
+@patch('macprefs.config.ensure_exists')
+def test_save_whitelist(ensure_mock):
+    m = mock_open(read_data='{}')
+    with patch('macprefs.config.path.exists', return_value=False):
+        with patch('builtins.open', m):
+            config.save_whitelist([{"path": ".myapp/", "label": "My App"}])
+    m.assert_called_with(config.CONFIG_FILE, 'w')

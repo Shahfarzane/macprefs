@@ -25,6 +25,78 @@ APP_REGISTRY = {
         "extensions_cli": "cursor",
         "exclude": ["extensions/"],
     },
+    "claude": {
+        "dirs": [
+            (".claude/", "claude/"),
+        ],
+        "exclude": [
+            "projects/",
+            "cache/",
+            "file-history/",
+            "sessions/",
+            "session-env/",
+            "shell-snapshots/",
+            "paste-cache/",
+            "backups/",
+            "ide/",
+            "plugins/",
+            "telemetry/",
+            "*.jsonl",
+            "readout-*",
+            "mcp-needs-auth-cache.json",
+        ],
+    },
+    "codex": {
+        "dirs": [
+            (".codex/", "codex/"),
+        ],
+        "exclude": [
+            "logs_*.sqlite*",
+            "state_*.sqlite*",
+            "models_cache.json",
+            "sessions/",
+            "shell_snapshots/",
+            "sqlite/",
+            "tmp/",
+            "vendor_imports/",
+            "session_index.jsonl",
+            ".codex-global-state.json",
+            "auth.json",
+            ".personality_migration",
+        ],
+    },
+    "gh": {
+        "dirs": [
+            (".config/gh/", "gh/"),
+        ],
+    },
+    "bat": {
+        "dirs": [
+            (".config/bat/", "bat/"),
+        ],
+    },
+    "shell_config": {
+        "dirs": [
+            (".config/shell/", "shell_config/"),
+        ],
+    },
+    "mole_config": {
+        "dirs": [
+            (".config/mole/", "mole_config/"),
+        ],
+        "exclude": ["*.log", ".DS_Store"],
+    },
+    "eza": {
+        "dirs": [
+            (".config/eza/", "eza/"),
+        ],
+    },
+    "op": {
+        "dirs": [
+            (".config/op/", "op/"),
+        ],
+        "exclude": ["op-daemon.sock"],
+    },
 }
 
 EXTENSIONS_FILE = "extensions.txt"

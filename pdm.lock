@@ -5,7 +5,7 @@
 groups = ["default", "dev", "tests"]
 strategy = []
 lock_version = "4.5.0"
-content_hash = "sha256:9430533615941ed3bc7973b2701131d32a13054df322c8ee3b99bdf53d9bfe14"
+content_hash = "sha256:ebf09f85713a0303743ce1a5671588e94759fb1aaf8870f6e79942383f3ce86f"
 
 [[metadata.targets]]
 requires_python = ">=3.8"
@@ -445,6 +445,16 @@ dependencies = [
 files = [
     {file = "pytest_watcher-0.4.3-py3-none-any.whl", hash = "sha256:d59b1e1396f33a65ea4949b713d6884637755d641646960056a90b267c3460f9"},
     {file = "pytest_watcher-0.4.3.tar.gz", hash = "sha256:0cb0e4661648c8c0ff2b2d25efa5a8e421784b9e4c60fcecbf9b7c30b2d731b3"},
+]
+
+[[package]]
+name = "simple-term-menu"
+version = "1.6.6"
+requires_python = "~=3.5"
+summary = "A Python package which creates simple interactive menus on the command line."
+files = [
+    {file = "simple_term_menu-1.6.6-py3-none-any.whl", hash = "sha256:c2a869efa7a9f7e4a9c25858b42ca6974034951c137d5e281f5339b06ed8c9c2"},
+    {file = "simple_term_menu-1.6.6.tar.gz", hash = "sha256:9813d36f5749d62d200a5599b1ec88469c71378312adc084c00c00bfbb383893"},
 ]
 
 [[package]]
