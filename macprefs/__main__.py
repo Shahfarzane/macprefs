@@ -2,7 +2,7 @@ import argparse
 import sys
 import logging as log
 
-from macprefs.config import get_macprefs_dir
+from macprefs.config import get_macprefs_dir, get_config, save_config
 from macprefs.modules import (
     dotfiles,
     preferences,
@@ -12,6 +12,7 @@ from macprefs.modules import (
     startup_items,
     app_store_preferences,
     internet_accounts,
+    app_settings,
 )
 from macprefs.__init__ import __version__
 
@@ -24,6 +25,7 @@ preference_choices = [
     "preferences",
     "app_store_preferences",
     "internet_accounts",
+    "app_settings",
 ]
 
 
@@ -45,6 +47,8 @@ def backup(choices=None):
         app_store_preferences.backup()
     if not choices or "internet_accounts" in choices:
         internet_accounts.backup()
+    if not choices or "app_settings" in choices:
+        app_settings.backup()
     print("Backup Complete.")
 
 
@@ -66,13 +70,31 @@ def restore(choices=None):
         app_store_preferences.restore()
     if not choices or "internet_accounts" in choices:
         internet_accounts.restore()
+    if not choices or "app_settings" in choices:
+        app_settings.restore()
     print("Restore Complete.")
+
+
+def configure(backup_dir=None):
+    if backup_dir:
+        save_config({"backup_dir": backup_dir})
+        print(f"Backup directory set to: {backup_dir}")
+    else:
+        config = get_config()
+        current = get_macprefs_dir()
+        print(f"Backup directory: {current}")
+        if config.get("backup_dir"):
+            print(f"  (from config file)")
+        else:
+            print(f"  (default)")
 
 
 def invoke_func(args):
     if args.func is not None:
         if args.name in ["backup", "restore"]:
             args.func(args.t)
+        elif args.name == "config":
+            args.func(backup_dir=args.backup_dir)
         else:
             args.func()
 
@@ -122,6 +144,16 @@ def main():
         help="preferences you want to restore",
         choices=preference_choices,
         action="extend",
+    )
+
+    config_parser = subparsers.add_parser(
+        "config", help="view or update macprefs configuration"
+    )
+    config_parser.set_defaults(name="config", func=configure)
+    config_parser.add_argument(
+        "--backup-dir",
+        metavar="path",
+        help="set the backup directory",
     )
 
     if len(sys.argv) == 1:

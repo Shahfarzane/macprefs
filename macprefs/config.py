@@ -1,13 +1,33 @@
+import json
 from os import environ, makedirs, path, getenv
 import getpass
 
+DEFAULT_BACKUP_DIR = path.join(path.expanduser("~"), "Backups")
+CONFIG_DIR = path.join(path.expanduser("~"), ".config", "macprefs")
+CONFIG_FILE = path.join(CONFIG_DIR, "config.json")
+
+
+def get_config():
+    if path.exists(CONFIG_FILE):
+        with open(CONFIG_FILE, "r") as f:
+            return json.load(f)
+    return {}
+
+
+def save_config(data):
+    ensure_exists(CONFIG_DIR)
+    existing = get_config()
+    existing.update(data)
+    with open(CONFIG_FILE, "w") as f:
+        json.dump(existing, f, indent=2)
+
 
 def get_macprefs_dir():
-    backup_dir = ""
     if "MACPREFS_BACKUP_DIR" in environ:
         backup_dir = environ["MACPREFS_BACKUP_DIR"]
     else:
-        backup_dir = path.join(get_home_dir(), "Dropbox", "MacPrefsBackup")
+        config = get_config()
+        backup_dir = config.get("backup_dir", DEFAULT_BACKUP_DIR)
     ensure_exists(backup_dir)
     return backup_dir
 
@@ -128,5 +148,11 @@ def get_app_store_preferences_dir():
 
 def get_app_store_preferences_backup_dir():
     return_val = path.join(get_macprefs_dir(), "app_store_preferences/")
+    ensure_exists(return_val)
+    return return_val
+
+
+def get_app_settings_backup_dir():
+    return_val = path.join(get_macprefs_dir(), "app_settings/")
     ensure_exists(return_val)
     return return_val
