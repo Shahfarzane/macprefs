@@ -12,6 +12,14 @@ def test_backup(copy_dir_mock):
         source, dest
     )
 
+@patch('macprefs.modules.preferences.exists')
+@patch('macprefs.modules.preferences.copy_dir')
+def test_backup_skips_when_no_dir(copy_dir_mock, exists_mock):
+    exists_mock.return_value = False
+    preferences.backup()
+    copy_dir_mock.assert_not_called()
+
+
 @patch('macprefs.modules.preferences.ensure_dir_owned_by_user')
 @patch('macprefs.modules.preferences.copy_dir')
 def test_restore(copy_dir_mock, ensure_mock):
@@ -24,3 +32,10 @@ def test_restore(copy_dir_mock, ensure_mock):
     ensure_mock.assert_called_with(
         dest, get_user()
     )
+
+@patch('macprefs.modules.preferences.exists')
+@patch('macprefs.modules.preferences.copy_dir')
+def test_restore_skips_when_no_backup(copy_dir_mock, exists_mock):
+    exists_mock.return_value = False
+    preferences.restore()
+    copy_dir_mock.assert_not_called()

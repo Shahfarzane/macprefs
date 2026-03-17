@@ -1,4 +1,5 @@
 from os import listdir, path
+from os.path import exists
 import logging as log
 from macprefs.config import (
     get_app_store_preferences_backup_dir,
@@ -11,6 +12,9 @@ from macprefs.utils import copy_file, copy_files, execute_shell
 def backup():
     log.info("Backing up app store preferences (.plist)...")
     files = build_file_list()
+    if not files:
+        log.info("No app store preferences found... skipping.")
+        return
     dest = get_app_store_preferences_backup_dir()
     copy_files(files, dest)
 
@@ -18,6 +22,9 @@ def backup():
 def restore():
     log.info("Restoring app store preferences (.plist)...")
     source = get_app_store_preferences_backup_dir()
+    if not exists(source):
+        log.info("No app store preferences backup found... skipping.")
+        return
     dest = get_app_store_preferences_dir()
     for f in listdir(source):
         domain = f.split(".plist")[0]
@@ -35,5 +42,7 @@ def build_file_list():
         + '*/Data/Library/Preferences -type f -name "*.plist" 2>/dev/null'
     )
     result = execute_shell(command, is_shell=True, suppress_errors=True)
+    if not result.strip():
+        return []
     files = result.strip().split("\n")
     return files

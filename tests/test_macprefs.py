@@ -56,6 +56,7 @@ def test_invoke_no_args(mock_stdout):
         assert_correct_std_out(e, mock_stdout)
 
 
+@patch("macprefs.modules.feature_flags.backup")
 @patch("macprefs.modules.whitelist_backup.backup")
 @patch("macprefs.modules.internet_accounts.backup")
 @patch("macprefs.modules.app_store_preferences.backup")
@@ -76,6 +77,7 @@ def test_backup(
     app_store_mock,
     internet_accounts_mock,
     whitelist_mock,
+    feature_flags_mock,
 ):
     macprefs.backup()
     system_preferences_mock.assert_called_once()
@@ -87,8 +89,10 @@ def test_backup(
     app_store_mock.assert_called_once()
     internet_accounts_mock.assert_called_once()
     whitelist_mock.assert_called_once()
+    feature_flags_mock.assert_called_once()
 
 
+@patch("macprefs.modules.feature_flags.restore")
 @patch("macprefs.modules.whitelist_backup.restore")
 @patch("macprefs.modules.internet_accounts.restore")
 @patch("macprefs.modules.app_store_preferences.restore")
@@ -109,6 +113,7 @@ def test_restore(
     app_store_mock,
     internet_accounts_mock,
     whitelist_mock,
+    feature_flags_mock,
 ):
     macprefs.restore()
     system_preferences_mock.assert_called_once()
@@ -120,6 +125,7 @@ def test_restore(
     app_store_mock.assert_called_once()
     internet_accounts_mock.assert_called_once()
     whitelist_mock.assert_called_once()
+    feature_flags_mock.assert_called_once()
 
 
 def assert_correct_std_out(e, mock_stdout):

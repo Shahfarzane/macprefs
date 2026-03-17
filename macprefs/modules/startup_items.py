@@ -1,3 +1,4 @@
+from os.path import exists
 import logging as log
 from macprefs.utils import copy_dir, ensure_dir_owned_by_user
 from macprefs import config
@@ -19,24 +20,36 @@ def restore():
 
 def backup_user_launch_agents():
     source = config.get_user_launch_agents_dir()
+    if not exists(source):
+        log.info("No user launch agents dir found... skipping.")
+        return
     dest = config.get_user_launch_agents_backup_dir()
     copy_dir(source, dest)
 
 
 def backup_system_launch_agents():
     source = config.get_system_launch_agents_dir()
+    if not exists(source):
+        log.info("No system launch agents dir found... skipping.")
+        return
     dest = config.get_system_launch_agents_backup_dir()
     copy_dir(source, dest)
 
 
 def backup_system_daemons_agents():
     source = config.get_system_launch_daemons_dir()
+    if not exists(source):
+        log.info("No system launch daemons dir found... skipping.")
+        return
     dest = config.get_system_launch_daemons_backup_dir()
     copy_dir(source, dest)
 
 
 def restore_user_launch_agents():
     source = config.get_user_launch_agents_backup_dir()
+    if not exists(source):
+        log.info("No user launch agents backup found... skipping.")
+        return
     dest = config.get_user_launch_agents_dir()
     copy_dir(source, dest, with_sudo=True)
     ensure_dir_owned_by_user(dest, config.get_user())
@@ -44,6 +57,9 @@ def restore_user_launch_agents():
 
 def restore_system_launch_agents():
     source = config.get_system_launch_agents_backup_dir()
+    if not exists(source):
+        log.info("No system launch agents backup found... skipping.")
+        return
     dest = config.get_system_launch_agents_dir()
     copy_dir(source, dest, with_sudo=True)
     ensure_dir_owned_by_user(dest, "root:wheel", "644")
@@ -51,6 +67,9 @@ def restore_system_launch_agents():
 
 def restore_system_daemons_agents():
     source = config.get_system_launch_daemons_backup_dir()
+    if not exists(source):
+        log.info("No system launch daemons backup found... skipping.")
+        return
     dest = config.get_system_launch_daemons_dir()
     copy_dir(source, dest, with_sudo=True)
     ensure_dir_owned_by_user(dest, "root:wheel", "644")

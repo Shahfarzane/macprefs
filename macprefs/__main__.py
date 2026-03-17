@@ -14,6 +14,7 @@ from macprefs.modules import (
     internet_accounts,
     app_settings,
     whitelist_backup,
+    feature_flags,
 )
 from macprefs import touchid
 from macprefs.__init__ import __version__
@@ -29,6 +30,7 @@ preference_choices = [
     "internet_accounts",
     "app_settings",
     "whitelist",
+    "feature_flags",
 ]
 
 
@@ -59,6 +61,8 @@ def backup(choices=None, select=False):
         app_settings.backup()
     if not choices or "whitelist" in choices:
         whitelist_backup.backup()
+    if not choices or "feature_flags" in choices:
+        feature_flags.backup()
     print("Backup Complete.")
 
 
@@ -84,6 +88,8 @@ def restore(choices=None):
         app_settings.restore()
     if not choices or "whitelist" in choices:
         whitelist_backup.restore()
+    if not choices or "feature_flags" in choices:
+        feature_flags.restore()
     print("Restore Complete.")
 
 

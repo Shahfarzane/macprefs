@@ -35,3 +35,19 @@ def test_restore_internet_accounts(copy_mock, owned_mock):
     owned_mock.assert_called_with(
         config.get_internet_accounts_dir(), config.get_user()
     )
+
+
+@patch("macprefs.modules.internet_accounts.exists")
+@patch("macprefs.modules.internet_accounts.copy_dir")
+def test_backup_skips_when_no_dir(copy_mock, exists_mock):
+    exists_mock.return_value = False
+    internet_accounts.backup_internet_accounts()
+    copy_mock.assert_not_called()
+
+
+@patch("macprefs.modules.internet_accounts.exists")
+@patch("macprefs.modules.internet_accounts.copy_dir")
+def test_restore_skips_when_no_backup(copy_mock, exists_mock):
+    exists_mock.return_value = False
+    internet_accounts.restore_internet_accounts()
+    copy_mock.assert_not_called()

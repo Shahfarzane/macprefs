@@ -174,3 +174,13 @@ def save_whitelist(selected_dirs):
     config = get_config()
     config["whitelist"] = {"selected_dirs": selected_dirs}
     save_config(config)
+
+
+def get_feature_flags_dir():
+    return "/Library/Preferences/FeatureFlags/"
+
+
+def get_feature_flags_backup_dir():
+    return_val = path.join(get_macprefs_dir(), "feature_flags/")
+    ensure_exists(return_val)
+    return return_val

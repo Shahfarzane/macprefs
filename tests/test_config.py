@@ -132,3 +132,12 @@ def test_save_whitelist(ensure_mock):
         with patch('builtins.open', m):
             config.save_whitelist([{"path": ".myapp/", "label": "My App"}])
     m.assert_called_with(config.CONFIG_FILE, 'w')
+
+
+def test_get_feature_flags_dir():
+    assert config.get_feature_flags_dir() == '/Library/Preferences/FeatureFlags/'
+
+
+def test_get_feature_flags_backup_dir():
+    assert config.get_feature_flags_backup_dir() == path.join(
+        config.get_macprefs_dir(), 'feature_flags/')
