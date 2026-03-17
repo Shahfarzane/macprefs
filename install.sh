@@ -136,28 +136,26 @@ resolve_pip_source() {
     else
         # Resolve latest release from GitHub API
         local latest
-        latest=$(curl -fsSL --connect-timeout 5 \
+        latest=$(curl -sSL --connect-timeout 5 \
             "${REPO_URL/github.com/api.github.com\/repos}/releases/latest" 2>/dev/null \
             | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
         latest="${latest#v}"
-        if [[ -z "$latest" ]]; then
-            log_error "Could not determine latest version. Specify a version: bash install.sh 2.2.0"
-            exit 1
+        if [[ -n "$latest" ]]; then
+            echo "${REPO_URL}/releases/download/v${latest}/macprefs-${latest}.tar.gz"
+        else
+            log_warning "No releases found. Installing from master branch." >&2
+            echo "git+${REPO_URL}.git@master"
         fi
-        echo "${REPO_URL}/releases/download/v${latest}/macprefs-${latest}.tar.gz"
     fi
 }
 
 create_venv() {
     if [[ -d "$VENV_DIR" ]]; then
-        log_info "Using existing venv at $VENV_DIR"
         return
     fi
 
     mkdir -p "$(dirname "$VENV_DIR")"
-    log_info "Creating Python venv..."
     python3 -m venv "$VENV_DIR"
-    log_success "Created venv at $VENV_DIR"
 }
 
 install_package() {
@@ -168,21 +166,17 @@ install_package() {
     "$VENV_DIR/bin/pip" install --upgrade pip > /dev/null 2>&1
 
     if [[ "$VERSION" == "main" ]]; then
-        "$VENV_DIR/bin/pip" install --force-reinstall "$pip_source" 2>&1 | tail -1
+        "$VENV_DIR/bin/pip" install --force-reinstall "$pip_source" > /dev/null 2>&1
     elif [[ "$ACTION" == "update" ]]; then
-        "$VENV_DIR/bin/pip" install --upgrade "$pip_source" 2>&1 | tail -1
+        "$VENV_DIR/bin/pip" install --upgrade "$pip_source" > /dev/null 2>&1
     else
-        "$VENV_DIR/bin/pip" install "$pip_source" 2>&1 | tail -1
+        "$VENV_DIR/bin/pip" install "$pip_source" > /dev/null 2>&1
     fi
 }
 
 link_binaries() {
     if [[ ! -d "$INSTALL_DIR" ]]; then
         maybe_sudo mkdir -p "$INSTALL_DIR"
-    fi
-
-    if needs_sudo; then
-        log_info "Admin access required for $INSTALL_DIR"
     fi
 
     for cmd in macprefs mp; do
@@ -192,26 +186,23 @@ link_binaries() {
                 local existing_mp
                 existing_mp=$(command -v mp)
                 if [[ ! -L "$existing_mp" ]] || [[ "$(readlink "$existing_mp")" != *macprefs* ]]; then
-                    log_warning "'mp' already exists at $existing_mp"
-                    log_warning "Skipping mp shorthand. Use 'macprefs' instead, or remove the conflict and re-run."
+                    log_warning "'mp' already exists at $existing_mp — skipping shorthand"
                     continue
                 fi
             fi
             maybe_sudo ln -sf "$VENV_DIR/bin/$cmd" "$INSTALL_DIR/$cmd"
-            log_success "Linked $cmd -> $INSTALL_DIR/$cmd"
         fi
     done
 }
 
 verify_installation() {
-    if "$INSTALL_DIR/macprefs" --version > /dev/null 2>&1; then
-        local version
-        version=$("$INSTALL_DIR/macprefs" --version 2>&1)
-        log_success "macprefs $version installed successfully"
-    else
-        log_error "Installation verification failed"
+    if ! "$INSTALL_DIR/macprefs" --version > /dev/null 2>&1; then
+        log_error "Installation failed"
         exit 1
     fi
+    local version
+    version=$("$INSTALL_DIR/macprefs" --version 2>&1)
+    log_success "macprefs $version"
 }
 
 perform_install() {
@@ -222,14 +213,7 @@ perform_install() {
     verify_installation
 
     echo ""
-    echo "Usage:"
-    echo "  mp                           # Interactive menu"
-    echo "  mp backup                    # Back up all preferences"
-    echo "  mp backup --select           # Pick directories to back up"
-    echo "  mp restore                   # Restore preferences"
-    echo "  mp touchid                   # Configure Touch ID for sudo"
-    echo "  mp config                    # View configuration"
-    echo "  mp --help                    # Show all commands"
+    echo "  Run 'mp' to get started, or 'mp --help' for all commands."
     echo ""
 }
 
@@ -257,13 +241,11 @@ perform_uninstall() {
     for cmd in macprefs mp; do
         if [[ -L "$INSTALL_DIR/$cmd" ]]; then
             maybe_sudo rm -f "$INSTALL_DIR/$cmd"
-            log_success "Removed $INSTALL_DIR/$cmd"
         fi
     done
 
     if [[ -d "$VENV_DIR" ]]; then
         rm -rf "$VENV_DIR"
-        log_success "Removed venv at $VENV_DIR"
     fi
 
     # Clean up parent dir if empty
