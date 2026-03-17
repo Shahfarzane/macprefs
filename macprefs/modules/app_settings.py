@@ -23,7 +23,18 @@ APP_REGISTRY = {
             (".cursor/", "cursor/dotdir/"),
         ],
         "extensions_cli": "cursor",
-        "exclude": ["extensions/"],
+        "exclude": [
+            "extensions/",
+            "History/",
+            "globalStorage/",
+            "workspaceStorage/",
+            "projects/",
+            "ai-tracking/",
+            "skills-cursor/",
+            "plugins/",
+            "ide_state.json",
+            ".DS_Store",
+        ],
     },
     "claude": {
         "dirs": [
@@ -63,6 +74,7 @@ APP_REGISTRY = {
             ".codex-global-state.json",
             "auth.json",
             ".personality_migration",
+            ".DS_Store",
         ],
     },
     "gh": {

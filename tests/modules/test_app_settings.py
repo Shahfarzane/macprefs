@@ -27,15 +27,16 @@ def test_backup_all(macprefs_dir_mock, ensure_mock, exists_mock, copy_dir_mock,
     app_settings.backup()
     base = _backup_base()
     home = _home()
+    cursor_excludes = app_settings.APP_REGISTRY["cursor"]["exclude"]
     copy_dir_mock.assert_any_call(
         join(home, "Library/Application Support/Cursor/User/"),
         join(base, "cursor/profile/"),
-        excludes=["extensions/"],
+        excludes=cursor_excludes,
     )
     copy_dir_mock.assert_any_call(
         join(home, ".cursor/"),
         join(base, "cursor/dotdir/"),
-        excludes=["extensions/"],
+        excludes=cursor_excludes,
     )
     exec_mock.assert_called_once_with(["cursor", "--list-extensions"])
     open_mock.assert_called_once_with(

@@ -78,9 +78,9 @@ The following apps are automatically backed up and restored via `app_settings`:
 
 | App | What's backed up | Excluded |
 |-----|-----------------|----------|
-| **cursor** | `~/Library/Application Support/Cursor/User/`, `~/.cursor/`, extension list | `extensions/` |
+| **cursor** | `~/Library/Application Support/Cursor/User/`, `~/.cursor/`, extension list | `extensions/`, `History/`, `globalStorage/`, `workspaceStorage/`, `projects/`, `ai-tracking/` |
 | **claude** | `~/.claude/` (settings, config) | `projects/`, `cache/`, sessions, telemetry, `*.jsonl` |
-| **codex** | `~/.codex/` (config, instructions) | databases, `sessions/`, `tmp/`, `auth.json` |
+| **codex** | `~/.codex/` (config, instructions, skills, memories) | databases, `sessions/`, `tmp/`, `auth.json`, `.DS_Store` |
 | **gh** | `~/.config/gh/` | — |
 | **bat** | `~/.config/bat/` | — |
 | **shell_config** | `~/.config/shell/` | — |
