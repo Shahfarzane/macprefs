@@ -34,10 +34,12 @@ def execute_shell(command, is_shell=False, cwd=".", suppress_errors=False):
     return output
 
 
-def copy_dir(src, dest, with_sudo=False):
+def copy_dir(src, dest, with_sudo=False, excludes=None):
     extra_args = []
     if log.root.getEffectiveLevel() == log.DEBUG:
         extra_args = ["-vv"]
+    for pattern in (excludes or []):
+        extra_args += ["--exclude", pattern]
     command = ["rsync", "-a"] + extra_args + [src, dest]
     if with_sudo:
         command = ["sudo"] + command

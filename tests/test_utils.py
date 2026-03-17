@@ -50,6 +50,14 @@ def test_copy_dir_works_with_sudo(execute_shell_mock):
         ['sudo', 'rsync', '-a', 'src', 'dest']
     )
 
+
+@patch('macprefs.utils.execute_shell')
+def test_copy_dir_with_excludes(execute_shell_mock):
+    utils.copy_dir('src', 'dest', excludes=['extensions/', '*.tmp'])
+    execute_shell_mock.assert_called_with(
+        ['rsync', '-a', '--exclude', 'extensions/', '--exclude', '*.tmp', 'src', 'dest']
+    )
+
 @patch('macprefs.utils.log.root.getEffectiveLevel')
 @patch('macprefs.utils.execute_shell')
 def test_copy_files(execute_shell_mock, log_mock):

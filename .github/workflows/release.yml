@@ -87,8 +87,8 @@ jobs:
           API_TOKEN_GITHUB: ${{ secrets.PERSONAL_TAP_TOKEN }}
         with:
           source_file: ./Formula/macprefs.rb
-          destination_repo: sijanc147/homebrew-formulas
+          destination_repo: Shahfarzane/homebrew-formulas
           destination_folder: Formula
-          user_email: seanbugeja23@gmail.com
-          user_name: Sean Bugeja
+          user_email: action@github.com
+          user_name: GitHub Action
           commit_message: "Auto update version and sha256 for release ${{ github.event.release.tag_name }}"

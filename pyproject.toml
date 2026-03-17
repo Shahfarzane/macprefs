@@ -1,7 +1,7 @@
 [project]
 name = "macprefs"
 dynamic = ["version"]
-urls = { "Source" = "https://github.com/sijanc147/macprefs", "Bug Tracker" = "https://github.com/sijanc147/macprefs/issues" }
+urls = { "Source" = "https://github.com/Shahfarzane/macprefs", "Bug Tracker" = "https://github.com/Shahfarzane/macprefs/issues" }
 description = "Backup and Restore your Mac System and App Preferences"
 authors = [
     { name = "Clint M", email = "cmodien@gmail.com" },
@@ -21,7 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3 :: Only",
 ]
-dependencies = []
+dependencies = ["simple-term-menu>=1.6.4"]
 
 [project.optional-dependencies]
 tests = [
@@ -35,6 +35,7 @@ tests = [
 
 [project.scripts]
 macprefs = "macprefs.__main__:main"
+mp = "macprefs.__main__:main"
 
 [build-system]
 requires = ["setuptools>=43.0.0", "wheel"]

@@ -57,6 +57,7 @@ def test_invoke_no_args(mock_stdout):
 
 
 @patch("macprefs.modules.feature_flags.backup")
+@patch("macprefs.modules.whitelist_backup.backup")
 @patch("macprefs.modules.internet_accounts.backup")
 @patch("macprefs.modules.app_store_preferences.backup")
 @patch("macprefs.modules.startup_items.backup")
@@ -75,6 +76,7 @@ def test_backup(
     startup_mock,
     app_store_mock,
     internet_accounts_mock,
+    whitelist_mock,
     feature_flags_mock,
 ):
     macprefs.backup()
@@ -86,10 +88,12 @@ def test_backup(
     startup_mock.assert_called_once()
     app_store_mock.assert_called_once()
     internet_accounts_mock.assert_called_once()
+    whitelist_mock.assert_called_once()
     feature_flags_mock.assert_called_once()
 
 
 @patch("macprefs.modules.feature_flags.restore")
+@patch("macprefs.modules.whitelist_backup.restore")
 @patch("macprefs.modules.internet_accounts.restore")
 @patch("macprefs.modules.app_store_preferences.restore")
 @patch("macprefs.modules.startup_items.restore")
@@ -108,6 +112,7 @@ def test_restore(
     startup_mock,
     app_store_mock,
     internet_accounts_mock,
+    whitelist_mock,
     feature_flags_mock,
 ):
     macprefs.restore()
@@ -119,6 +124,7 @@ def test_restore(
     startup_mock.assert_called_once()
     app_store_mock.assert_called_once()
     internet_accounts_mock.assert_called_once()
+    whitelist_mock.assert_called_once()
     feature_flags_mock.assert_called_once()
 
 
@@ -140,6 +146,172 @@ def test_configure_logging(config_mock):
 def test_configure_logging_works_with_verbose(config_mock):
     macprefs.configure_logging(1)
     config_mock.assert_called_with(format="%(message)s", level=log.DEBUG)
+
+
+@patch("macprefs._run_backup_selector")
+def test_backup_with_select(selector_mock):
+    macprefs.backup(select=True)
+    selector_mock.assert_called_once()
+
+
+@patch("macprefs.modules.whitelist_backup.backup")
+@patch("macprefs.modules.app_settings.backup")
+@patch("macprefs.save_whitelist")
+@patch("macprefs.interactive.show_backup_selector", return_value=["cursor", ".myapp/"])
+@patch("macprefs.interactive.is_interactive_available", return_value=True)
+def test_run_backup_selector(interactive_mock, selector_mock, save_mock,
+                             app_settings_mock, whitelist_mock):
+    macprefs._run_backup_selector()
+    app_settings_mock.assert_called_once_with(apps=["cursor"])
+    save_mock.assert_called_once()
+    whitelist_mock.assert_called_once()
+
+
+@patch("macprefs.interactive.is_interactive_available", return_value=False)
+def test_run_backup_selector_not_interactive(interactive_mock, capsys):
+    macprefs._run_backup_selector()
+    captured = capsys.readouterr()
+    assert "not available" in captured.out
+
+
+@patch("macprefs.interactive.show_backup_selector", return_value=[])
+@patch("macprefs.interactive.is_interactive_available", return_value=True)
+def test_run_backup_selector_nothing_selected(interactive_mock, selector_mock, capsys):
+    macprefs._run_backup_selector()
+    captured = capsys.readouterr()
+    assert "No directories selected" in captured.out
+
+
+@patch("macprefs.touchid.enable")
+def test_handle_touchid_enable(enable_mock):
+    args = MagicMock()
+    args.touchid_action = "enable"
+    macprefs._handle_touchid(args)
+    enable_mock.assert_called_once()
+
+
+@patch("macprefs.touchid.disable")
+def test_handle_touchid_disable(disable_mock):
+    args = MagicMock()
+    args.touchid_action = "disable"
+    macprefs._handle_touchid(args)
+    disable_mock.assert_called_once()
+
+
+@patch("macprefs.touchid.get_status", return_value="Touch ID is enabled")
+def test_handle_touchid_status(status_mock, capsys):
+    args = MagicMock()
+    args.touchid_action = "status"
+    macprefs._handle_touchid(args)
+    captured = capsys.readouterr()
+    assert "enabled" in captured.out
+
+
+@patch("macprefs.touchid.interactive_toggle")
+def test_handle_touchid_interactive(toggle_mock):
+    args = MagicMock()
+    args.touchid_action = None
+    macprefs._handle_touchid(args)
+    toggle_mock.assert_called_once()
+
+
+@patch("macprefs.interactive.is_interactive_available", return_value=False)
+def test_run_interactive_not_available(interactive_mock):
+    assert macprefs._run_interactive() is False
+
+
+@patch("macprefs.interactive.show_main_menu", return_value=None)
+@patch("macprefs.interactive.is_interactive_available", return_value=True)
+def test_run_interactive_quit(interactive_mock, menu_mock):
+    assert macprefs._run_interactive() is True
+
+
+@patch("macprefs.backup")
+@patch("macprefs.interactive.show_main_menu", return_value="backup")
+@patch("macprefs.interactive.is_interactive_available", return_value=True)
+def test_run_interactive_backup(interactive_mock, menu_mock, backup_mock):
+    assert macprefs._run_interactive() is True
+    backup_mock.assert_called_once()
+
+
+@patch("macprefs.restore")
+@patch("macprefs.interactive.show_main_menu", return_value="restore")
+@patch("macprefs.interactive.is_interactive_available", return_value=True)
+def test_run_interactive_restore(interactive_mock, menu_mock, restore_mock):
+    assert macprefs._run_interactive() is True
+    restore_mock.assert_called_once()
+
+
+@patch("macprefs.configure")
+@patch("macprefs.interactive.show_main_menu", return_value="config")
+@patch("macprefs.interactive.is_interactive_available", return_value=True)
+def test_run_interactive_config(interactive_mock, menu_mock, configure_mock):
+    assert macprefs._run_interactive() is True
+    configure_mock.assert_called_once()
+
+
+@patch("macprefs.touchid.interactive_toggle")
+@patch("macprefs.interactive.show_main_menu", return_value="touch_id")
+@patch("macprefs.interactive.is_interactive_available", return_value=True)
+def test_run_interactive_touchid(interactive_mock, menu_mock, toggle_mock):
+    assert macprefs._run_interactive() is True
+    toggle_mock.assert_called_once()
+
+
+def test_invoke_func_backup():
+    args = MagicMock()
+    args.name = "backup"
+    args.t = None
+    args.select = False
+    macprefs.invoke_func(args)
+    args.func.assert_called_once_with(None, select=False)
+
+
+def test_invoke_func_restore():
+    args = MagicMock()
+    args.name = "restore"
+    args.t = None
+    macprefs.invoke_func(args)
+    args.func.assert_called_once_with(None)
+
+
+def test_invoke_func_config():
+    args = MagicMock()
+    args.name = "config"
+    args.backup_dir = "/some/path"
+    macprefs.invoke_func(args)
+    args.func.assert_called_once_with(backup_dir="/some/path")
+
+
+def test_invoke_func_touchid():
+    args = MagicMock()
+    args.name = "touchid"
+    macprefs.invoke_func(args)
+    args.func.assert_called_once_with(args)
+
+
+@patch("macprefs.save_config")
+def test_configure_sets_backup_dir(save_mock, capsys):
+    macprefs.configure(backup_dir="/new/path")
+    save_mock.assert_called_once_with({"backup_dir": "/new/path"})
+    captured = capsys.readouterr()
+    assert "/new/path" in captured.out
+
+
+@patch("macprefs.get_macprefs_dir", return_value="/default/path")
+@patch("macprefs.get_config", return_value={"backup_dir": "/saved/path"})
+def test_configure_shows_config(config_mock, dir_mock, capsys):
+    macprefs.configure()
+    captured = capsys.readouterr()
+    assert "from config file" in captured.out
+
+
+@patch("macprefs.get_macprefs_dir", return_value="/default/path")
+@patch("macprefs.get_config", return_value={})
+def test_configure_shows_default(config_mock, dir_mock, capsys):
+    macprefs.configure()
+    captured = capsys.readouterr()
+    assert "default" in captured.out
 
 
 # pylint: disable=pointless-string-statement
